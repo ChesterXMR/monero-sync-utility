@@ -1,6 +1,6 @@
 [package]
 name = "monero-sync"
-version = "1.0.0"
+version = "1.0.1"
 description = "Keeps a Monero blockchain synced on a schedule, then shuts monerod down gracefully"
 edition = "2021"
 
