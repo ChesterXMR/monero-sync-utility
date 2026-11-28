@@ -42,10 +42,10 @@ const RESULT = {
   'PARTIAL': 'Partial sync',
   'INTERRUPTED': 'Interrupted',
   'SKIP-NOTMOUNTED': 'Skipped - drive locked',
-  'SKIP-VBOX': 'Skipped - VM running',
+  'SKIP-VBOX': 'Skipped - Whonix/Onion Surf open',
   'SKIP-RUNNING': 'Skipped - already running',
   'SKIP-OVERLAP': 'Skipped - run in progress',
-  'STOPPED-VBOX': 'Stopped - VM started',
+  'STOPPED-VBOX': 'Stopped - Whonix/Onion Surf opened',
   'STOPPED-USER': 'Stopped by you',
   'TERMINATED': 'TERMINATED - not flushed',
 };
@@ -418,7 +418,7 @@ async function showChecks() {
   catch (e) { list.innerHTML = ''; const li = document.createElement('li'); li.textContent = String(e); list.appendChild(li); return; }
   const rows = [
     [c.blockchainOk, 'Blockchain', c.blockchainOk ? 'found' : 'NOT FOUND', c.blockchainDetail],
-    [!c.vmRunning, 'VirtualBox', c.vmRunning ? 'VM RUNNING' : 'no VM', c.vmDetail],
+    [!c.vmRunning, 'Whonix / Onion Surf', c.vmRunning ? 'OPEN' : 'closed', c.vmDetail],
     [!c.monerodRunning, 'monerod', c.monerodRunning ? 'RUNNING' : 'not running', c.monerodDetail],
     [c.binaryOk, 'monerod.exe', c.binaryOk ? 'found' : 'NOT FOUND', c.binaryDetail],
     [null, 'Power', c.onBattery ? 'on battery' : 'plugged in', c.onBattery && c.skipOnBattery ? 'scheduled runs are skipped on battery' : ''],

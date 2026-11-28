@@ -122,7 +122,7 @@ history window shows `clean` or `NOT CLEAN` per run based on them.
 ```
 1. Single-instance guard          -> exit if another run is in progress
 2. Blockchain mounted?            -> exit if E:\...\lmdb\data.mdb is missing
-3. VirtualBox VM running?         -> exit if one is
+3. Whonix or Onion Surf open?     -> exit if either is
 4. Stop any monerod already running, gracefully
 5. Suppress sleep for the duration
 6. Start monerod with the bare command, exactly as typed by hand
@@ -139,17 +139,21 @@ volumes do not reliably appear through `Get-Volume`, and pointing `monerod` at
 an empty folder would begin a fresh sync from block 0 onto unencrypted disk —
 the worst failure this utility can have.
 
-**VirtualBox** only counts actual VMs (`VBoxHeadless`, `VirtualBoxVM`).
-`VBoxSVC.exe` is deliberately ignored: it lingers as a background COM service
-long after everything is closed and would block runs constantly.
+**Whonix / Onion Surf** both sync with the same blockchain, so they are
+treated identically. Whonix counts only when its VirtualBox VM is actually
+running (`VBoxHeadless`, `VirtualBoxVM`); `VBoxSVC.exe` is deliberately
+ignored, as it lingers as a background COM service long after everything is
+closed and would block runs constantly. Onion Surf counts while
+`Onion Surf.exe` is open. The list is `$script:VmProcessNames` in
+`MoneroChecks.ps1`.
 
-The VM check does not stop at preflight. For as long as `monerod` is alive —
-loading, syncing, or flushing — the run checks for a VM **once a second**. If
-one starts, the daemon is stopped gracefully, the run is recorded as
-`Stopped - VM started`, and two desktop notifications are sent: one when the
-shutdown begins, and an **all-clear** once the daemon has exited and released
-the database. Do not use the VM until the all-clear arrives — the daemon can
-take anywhere from seconds to several minutes to flush.
+This check does not stop at preflight. For as long as `monerod` is alive —
+loading, syncing, or flushing — the run checks **once a second**. If Whonix or
+Onion Surf opens, the daemon is stopped gracefully, the run is recorded as
+`Stopped - Whonix/Onion Surf opened`, and two desktop notifications are sent:
+one when the shutdown begins, and an **all-clear** once the daemon has exited
+and released the database. Don't use either until the all-clear arrives — the
+daemon can take anywhere from seconds to several minutes to flush.
 
 **A running `monerod` is not a reason to skip.** Every daemon found is stopped
 gracefully first. This is deliberate — see *Orphaned daemons* below. It also

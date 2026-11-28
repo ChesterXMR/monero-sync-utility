@@ -11,7 +11,11 @@
 # Actual VM processes only. VBoxSVC.exe is deliberately excluded: it lingers as
 # a background COM service for minutes after everything is closed, and treating
 # it as "VirtualBox is running" would block runs constantly.
-$script:VmProcessNames = @('VBoxHeadless', 'VirtualBoxVM')
+#
+# Onion Surf syncs with the same blockchain as the Whonix VM, so it is treated
+# exactly like one: a run skips while it is open and stops gracefully if it
+# opens mid-sync.
+$script:VmProcessNames = @('VBoxHeadless', 'VirtualBoxVM', 'Onion Surf')
 
 function Test-MonerodRunning {
     param([int] $RpcPort = 18081)
@@ -56,9 +60,9 @@ function Test-VirtualBoxRunning {
     $vms = @(Get-Process -Name $script:VmProcessNames -ErrorAction SilentlyContinue)
 
     $detail = if ($vms.Count -gt 0) {
-        'VM active: ' + (($vms | ForEach-Object { "$($_.ProcessName)($($_.Id))" }) -join ', ')
+        'open: ' + (($vms | ForEach-Object { "$($_.ProcessName)($($_.Id))" }) -join ', ')
     } else {
-        'no VM processes'
+        'Whonix and Onion Surf closed'
     }
 
     [pscustomobject]@{

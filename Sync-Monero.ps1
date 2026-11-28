@@ -9,7 +9,7 @@
 
     Preflight -- exits immediately unless ALL hold:
       1. E:\Monero Blockchain\lmdb\data.mdb exists (VeraCrypt volume mounted)
-      2. No VirtualBox VM running
+      2. Neither Whonix (VirtualBox VM) nor Onion Surf open
       3. No other copy of this script running
 
     Any monerod already running is gracefully stopped first rather than
@@ -106,7 +106,10 @@ $ErrorActionPreference = 'Stop'
 # This is a race against the VM reaching the disk: it shrinks the window to
 # one second of detection plus the daemon's flush time, but cannot make it
 # zero. The notification is what tells the user when it is actually safe.
-$script:VmInterrupt = $false   # a VirtualBox VM appeared
+#
+# Onion Surf uses the same database, so it counts as a VM here (see
+# $script:VmProcessNames in MoneroChecks.ps1).
+$script:VmInterrupt = $false   # Whonix or Onion Surf appeared
 $script:UserStop    = $false   # "Stop sync" pressed in the tray
 $script:VmDetail    = ''
 
@@ -150,13 +153,13 @@ function Invoke-Interrupt {
     #>
     Write-Host ''
     if ($script:VmInterrupt) {
-        Write-Log "VIRTUALBOX VM STARTED - $script:VmDetail" 'ERROR'
-        Write-Log 'A VM can attach to the same database monerod is writing.' 'ERROR'
-        Write-Log 'Stopping the sync gracefully now. Do NOT use the VM until the' 'ERROR'
-        Write-Log 'all-clear notification arrives.' 'ERROR'
+        Write-Log "WHONIX / ONION SURF STARTED - $script:VmDetail" 'ERROR'
+        Write-Log 'It can attach to the same database monerod is writing.' 'ERROR'
+        Write-Log 'Stopping the sync gracefully now. Do NOT use Whonix or Onion Surf' 'ERROR'
+        Write-Log 'until the all-clear notification arrives.' 'ERROR'
 
-        [void](Send-UserNotification -Title 'Monero Sync - VM detected, stopping' `
-            -Message 'A VirtualBox VM started during a sync. monerod is shutting down. Wait for the all-clear before using the VM.' `
+        [void](Send-UserNotification -Title 'Monero Sync - stopping' `
+            -Message 'Whonix or Onion Surf opened during a sync. monerod is shutting down. Wait for the all-clear before using it.' `
             -Level 'Warning')
     }
     elseif ($script:UserStop) {
@@ -442,11 +445,11 @@ try {
 
     $vbox = Test-VirtualBoxRunning
     if ($vbox.Running) {
-        Write-Log "  [2/3] VirtualBox VM RUNNING - $($vbox.Detail)" 'ERROR'
+        Write-Log "  [2/3] Whonix/Onion Surf OPEN - $($vbox.Detail)" 'ERROR'
         Write-Summary 'SKIP-VBOX' $vbox.Detail
         exit 1
     }
-    Write-Log "  [2/3] No VirtualBox VM     - $($vbox.Detail)" 'OK'
+    Write-Log "  [2/3] Whonix/Onion Surf   - $($vbox.Detail)" 'OK'
 
     if (-not (Test-Path -LiteralPath $MonerodPath)) {
         Write-Log "monerod.exe not found at: $MonerodPath" 'ERROR'
@@ -823,10 +826,10 @@ public static extern uint SetThreadExecutionState(uint esFlags);
             if ($vm.Running) {
                 $script:VmInterrupt = $true
                 $script:VmDetail    = $vm.Detail
-                Write-Log "VIRTUALBOX VM STARTED during shutdown - $($vm.Detail)" 'ERROR'
-                Write-Log 'monerod is still flushing the database. Do NOT use the VM yet.' 'ERROR'
-                [void](Send-UserNotification -Title 'Monero Sync - VM detected, still flushing' `
-                    -Message 'monerod is still writing the database. Wait for the all-clear before using the VM.' `
+                Write-Log "WHONIX / ONION SURF STARTED during shutdown - $($vm.Detail)" 'ERROR'
+                Write-Log 'monerod is still flushing the database. Do NOT use it yet.' 'ERROR'
+                [void](Send-UserNotification -Title 'Monero Sync - still flushing' `
+                    -Message 'monerod is still writing the database. Wait for the all-clear before using Whonix or Onion Surf.' `
                     -Level 'Warning')
             }
         }
@@ -898,15 +901,15 @@ public static extern uint SetThreadExecutionState(uint esFlags);
     }
 
     if ($script:VmInterrupt) {
-        Write-Log 'Stopped early because a VirtualBox VM started. Database closed cleanly.' 'WARN'
-        Write-Summary 'STOPPED-VBOX' ("VM started; height $endHeight, +$gained blocks") @sumArgs
+        Write-Log 'Stopped early because Whonix or Onion Surf opened. Database closed cleanly.' 'WARN'
+        Write-Summary 'STOPPED-VBOX' ("$script:VmDetail; height $endHeight, +$gained blocks") @sumArgs
         $exitCode = 2
 
         # The all-clear. This is the notification that matters: the daemon has
         # exited and released the database, so the VM is now safe to use.
         $clean = if ($seen.Count -ge $markers.Total) { 'closed cleanly' } else { 'closed' }
         [void](Send-UserNotification -Title 'Monero Sync - all clear' `
-            -Message "monerod has stopped and the database is $clean. It is now safe to use the VM." `
+            -Message "monerod has stopped and the database is $clean. It is now safe to use Whonix or Onion Surf." `
             -Level 'Info')
     } elseif ($script:UserStop) {
         Write-Log 'Stopped from the tray. Database closed cleanly.' 'WARN'
